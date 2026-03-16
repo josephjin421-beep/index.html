@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Romantic Web Journey</title>
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3.2.0/dist/email.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+body, html {
+  margin:0; padding:0; background-color:#800020;
+  font-family:Arial, sans-serif; overflow:hidden; color:#fff;
+}
+.page {
+  display:none; width:100%; height:100vh; flex-direction:column;
+  justify-content:center; align-items:center; text-align:center;
+  padding:20px; position:relative;
+}
+.active { display:flex; animation: fadeIn 0.6s; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+h1,h2{ margin-bottom:20px; }
+textarea{ width:80%; height:100px; margin-top:20px; border-radius:10px; border:none; padding:10px; font-size:1em; }
+button{ margin-top:20px; padding:10px 25px; font-size:1em; border:none; border-radius:8px; cursor:pointer; background-color:#ff5f87; color:#fff; transition:0.3s;}
+button:hover{background-color:#ff2a55;}
+.sticker{ position:absolute; width:40px; height:40px; pointer-events:none; animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-100vh) scale(1.2);opacity:0;}}
+.photos img{ width:150px; margin:5px; border-radius:10px; }
+.sentimental h1{ font-family:'Great Vibes', cursive; font-size:3em; margin-bottom:20px; }
+.sentimental p{ font-family:'Dancing Script', cursive; font-size:1.8em; max-width:80%; margin:20px auto; line-height:1.8; opacity:0; }
+</style>
+</head>
+<body>
+
+<div id="pages-container"></div>
+
+<script>
+emailjs.init('2Jvle5OFnrcHhdDBr'); // Replace with your EmailJS user ID
+
+const pagesContainer = document.getElementById('pages-container');
+
+const questions = [
+"Among Cahyo Cafe, Mario, and Brookfields, which place gave you the best memory with me?",
+"What was the most impressive thing for you at Mario that day?",
+"If we could revisit one place again, would you choose Dubai Mall, Ski Dubai, or Karama vibe?",
+"What was the funniest moment we had together during those visits?",
+"Which place made you feel closest to me?",
+"What is the first memory that comes to your mind when you think about Cahyo Cafe?",
+"Between Mario food and Dubai Mall food, which did you like more?",
+"If we plan a surprise date again, which of these places should I choose?",
+"If you could change one thing from those days, what would it be?",
+"Which place had the best atmosphere for a couple moment?",
+"What was the first thing you noticed about me during one of those outings?",
+"Out of all these memories, which one do you think we will never forget?"
+];
+
+let pagesData = [
+  {type:'text', content:'<h1>Sorry Page 💔</h1><p>I just want to say sorry for everything.</p>'},
+  {type:'text', content:'<h1>My Letter ✉️</h1><p>Dear Kallapani, here is my love letter to start this journey...</p>'},
+  {type:'photos', content:['photo1.jpeg','photo2.jpeg','photo3.jpeg','photo4.jpeg','photo5.jpeg']},
+  {type:'game', content:'<h1>Mini Game 🎮</h1><p>Click the hearts to pop them!</p><div id="game-area" style="position:relative;width:300px;height:300px;"></div>'}
+];
+
+// Add question + notes pages
+questions.forEach((q,i)=>{
+  pagesData.push({type:'question', content:q, id:'q'+(i+1)});
+  pagesData.push({type:'note', content:'Write your notes for this question:', id:'note'+(i+1)});
+});
+
+// Appreciation letter page after all questions
+pagesData.push({type:'text', content:'<h1>Thank You 💖</h1><p>Thank you for sharing your thoughts and memories with me. Your words mean so much!</p>'});
+
+// Extra photo page (10 photos)
+pagesData.push({type:'photos', content:['photo6.jpeg','photo7.jpeg','photo8.jpeg','photo9.jpeg','photo10.jpeg','photo11.jpeg','photo12.jpeg','photo13.jpeg','photo14.jpeg','photo15.jpeg']});
+
+// Final "I Love You Kallapani" page
+pagesData.push({type:'text', content:'<h1>I Love You Kallapani 💖</h1>'});
+
+// Final sentimental handwritten letter page
+pagesData.push({
+  type:'sentimental',
+  content: `
+    <h1>Dear Kallapani,</h1>
+    <p>Every moment with you has been magical. The memories we’ve shared, the laughter, the adventures, and even the quiet moments together — all of them are etched in my heart forever.</p>
+    <p>I want you to know that my love for you grows every day. You are my joy, my inspiration, and my forever.</p>
+    <p>Always yours,<br><strong>Kallapani</strong></p>
+  `
+});
+
+let currentPage = 0;
+const answers = {};
+
+// Render pages
+pagesData.forEach((page,index)=>{
+  const div = document.createElement('div');
+  div.className='page';
+  if(index===0) div.classList.add('active');
+
+  if(page.type==='text'){ div.innerHTML = page.content+'<br>'+navigationButtons(index); }
+  if(page.type==='photos'){
+    let html='<div class="photos">';
+    page.content.forEach(p=>html+=`<img src="${p}" />`);
+    html+='</div>'+navigationButtons(index);
+    div.innerHTML=html;
+  }
+  if(page.type==='game'){ div.innerHTML=page.content+navigationButtons(index); }
+  if(page.type==='question'){ div.innerHTML=`<h2>${page.content}</h2>`+navigationButtons(index,true,'question'); }
+  if(page.type==='note'){ div.innerHTML=`<h2>${page.content}</h2><textarea id="${page.id}" placeholder="Write your note here..."></textarea><br>`+navigationButtons(index,true,'note'); }
+  if(page.type==='sentimental'){ div.classList.add('sentimental'); div.innerHTML=page.content+navigationButtons(index); }
+
+  pagesContainer.appendChild(div);
+});
+
+// Navigation buttons
+function navigationButtons(index,isSpecial=false,type=''){
+  let html='';
+  if(index>0) html+=`<button class="prev">Previous</button>`;
+  if(index<pagesData.length-1){ html+=`<button class="next" ${isSpecial?'data-type="'+type+'"':''}>Next</button>`; }
+  else{ html+=`<button class="finish">Finish</button>`; }
+  return html;
+}
+
+function showPage(index){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.page')[index].classList.add('active');
+  createStickers();
+
+  // Fade-in paragraphs for sentimental page
+  const sentimental = document.querySelectorAll('.sentimental p');
+  if(sentimental.length){
+    sentimental.forEach(p=>p.style.opacity=0);
+    sentimental.forEach((p,i)=>setTimeout(()=>p.style.opacity=1, i*1000));
+  }
+}
+
+document.addEventListener('click', e=>{
+  if(e.target.classList.contains('next')){
+    const type = e.target.dataset.type;
+    if(type==='note'){ answers[pagesData[currentPage].id]=document.getElementById(pagesData[currentPage].id).value; }
+    if(currentPage<pagesData.length-1){ currentPage++; showPage(currentPage); }
+  }
+  if(e.target.classList.contains('prev')){ if(currentPage>0){ currentPage--; showPage(currentPage); } }
+  if(e.target.classList.contains('finish')){
+    if(pagesData[currentPage].type==='note'){ answers[pagesData[currentPage].id]=document.getElementById(pagesData[currentPage].id).value; }
+    sendEmail();
+    currentPage++;
+    if(currentPage<pagesData.length) showPage(currentPage);
+  }
+});
+
+// Floating hearts
+function createStickers(){
+  document.querySelectorAll('.sticker').forEach(s=>s.remove());
+  for(let i=0;i<15;i++){
+    const sticker=document.createElement('div');
+    sticker.className='sticker';
+    sticker.style.left=Math.random()*100+'vw';
+    sticker.style.top=Math.random()*100+'vh';
+    sticker.style.animationDuration=(3+Math.random()*5)+'s';
+    sticker.innerHTML='💞';
+    document.body.appendChild(sticker);
+  }
+}
+createStickers();
+setInterval(createStickers,5000);
+
+// EmailJS send
+function sendEmail(){
+  const templateParams={ to_email:'josephjin421@gmail.com', answers:JSON.stringify(answers,null,2) };
+  emailjs.send('service_qi2ekqf','template_l1ho74w',templateParams)
+    .then(()=>{ alert('Your answers were sent successfully!'); })
+    .catch(err=>{ alert('Error sending email: '+err); });
+}
+
+// Interactive game hearts
+document.addEventListener('click', e=>{
+  if(e.target.id==='game-area'){
+    for(let i=0;i<10;i++){
+      const heart=document.createElement('div');
+      heart.style.position='absolute';
+      heart.style.left=Math.random()*280+'px';
+      heart.style.top=Math.random()*280+'px';
+      heart.innerHTML='💖';
+      heart.style.cursor='pointer';
+      heart.onclick=function(){ this.remove(); }
+      e.target.appendChild(heart);
+    }
+  }
+});
+</script>
+</body>
+</html>
